@@ -97,3 +97,10 @@ npm run lint
 ## License
 
 By contributing, you agree that your contributions will be licensed under the MIT License.
+
+## Contributors
+
+| Name | GitHub |
+|------|--------|
+| Ayoub Hamrouni | [@AyoubHamrouni](https://github.com/AyoubHamrouni) |
+| Ahmed Dahmen | [@ahmeddahmen](https://github.com/ahmeddahmen) |
