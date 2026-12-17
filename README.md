@@ -1,29 +1,57 @@
-# Klaro AI
+<div align="center">
+  <img src="public/branding/logo.png" alt="Klaro AI logo" width="150" />
+  <h1>Klaro AI 📚✨</h1>
+  <p><em>The immersive study workspace for neurodivergent learners</em></p>
+  <p><strong>Master Faster 3.0 Hackathon · Education Track</strong></p>
+</div>
 
-Klaro AI turns study material into a workspace for reading, listening, practice, and focused review. Start with pasted notes or an imported document, then move between a summary, key terms, audio, flashcards, quizzes, a mind map, and focus tools.
+---
 
-## Built for Master Faster 3.0
+## 🏆 Hackathon Alignment: Master Faster 3.0
 
-Klaro AI was created for the **Master Faster 3.0 Hackathon**, in the **Education** track. The project explores how one study tool can make learning material easier to approach, review, and remember.
+Klaro AI was created for the **Master Faster 3.0 Hackathon** in the **Education** track. The project explores how one workspace can help learners approach study material, review it in different ways, and choose a next step.
 
-### The problem
+| Criteria | Klaro AI implementation |
+| :--- | :--- |
+| **Track** | Education: a set of tools for working with lessons and study material. |
+| **Learner needs** | Summary, readable text, focus controls, and active-recall tools in one workspace. |
+| **Real-world impact** | Supports a more structured review flow; actual time and learning benefits depend on the learner and material. |
+| **Creativity & innovation** | Connects summaries with audio, flashcards, quizzes, a mind map, and a session checklist. |
+| **Practical use** | Learners can start from pasted notes or supported documents. |
 
-Dense notes and long readings can be difficult to work through, especially for learners who benefit from clearer text, fewer distractions, or help breaking a task into manageable steps. A basic summary can shorten the reading, but it does not always help a learner decide what to review or how to check their understanding.
+---
 
-### The approach
+## 🚀 The Problem & Our Solution
 
-Klaro turns study material into a set of connected study activities: a summary and key terms for orientation, audio and visual views for different ways to engage with the material, and flashcards, quizzes, and a session checklist for practice. Focus tools such as a Pomodoro timer, reading ruler, and dyslexia-friendly font option support different study preferences.
+### The Problem
 
-| Hackathon goal | How Klaro addresses it |
-|---|---|
-| Education access | Offers several ways to review the same study material. |
-| Learner needs | Includes reading, focus, and active-recall tools in one workspace. |
-| Creative learning experience | Connects a summary to audio, flashcards, quizzes, and a mind map. |
-| Practical use | Lets learners start from their own notes or documents. |
+Long readings and dense notes can be hard to work through. Some learners benefit from clearer reading support, fewer distractions, help staying organized, or more than one way to review new material. A summary can make a text shorter, but learners may still need help deciding what to review and how to check their understanding.
 
-Klaro is a learning aid, not a measure of academic performance. The time and learning benefits depend on the material and the person using it.
+### The Solution: Klaro AI
 
-## Screenshots
+Klaro turns study material into a **study workspace** with several ways to review the same lesson:
+
+- **Read** a generated summary and searchable key terms.
+- **Listen** to the summary with text-to-speech and follow-along text. Audio generation needs an ElevenLabs API key.
+- **Practice** with flashcards and multiple-choice quizzes.
+- **Visualize** related ideas with a mind map.
+- **Focus** with a Pomodoro timer, reading ruler, dyslexia-friendly font option, and a suggested study checklist.
+
+These tools are intended to support different study preferences. Klaro is a learning aid and does not measure or guarantee academic outcomes.
+
+---
+
+## ✨ Key Features
+
+- **Study workspace**: Switch between Summary, Key Terms, Listen, Flashcards, Quiz, Mind Map, and Focus views.
+- **Study material input**: Paste text or import PDF, TXT, and CSV files. Input is limited to 5,000 words.
+- **Study history**: Return to recent sessions stored in the browser on the current device.
+- **Accessibility and appearance controls**: Adjust font size, enable Atkinson Hyperlegible, use the reading ruler, and switch light/dark appearance. A separate palette control applies the logo-inspired black, blue, and purple colors.
+- **Study chat**: Ask questions with the current session summary as context.
+
+---
+
+## 🖥️ Product Screenshots
 
 The screenshots show the main study flow and its available tools.
 
@@ -70,30 +98,33 @@ The screenshots show the main study flow and its available tools.
   </tr>
 </table>
 
-## What you can do
+---
 
-- **Create a study session:** paste text or import PDF, TXT, and CSV files. Input is limited to 5,000 words.
-- **Review a summary and key terms:** generated from the supplied material, with a searchable key-term list.
-- **Listen to the summary:** use text-to-speech playback controls and follow-along text. Audio generation requires an ElevenLabs API key.
-- **Practice recall:** review flashcards and answer a multiple-choice quiz.
-- **Explore a mind map:** view concepts from the study session as a visual map.
-- **Set up a focus session:** use a Pomodoro timer, reading ruler, font-size controls, Atkinson Hyperlegible font option, and light/dark appearance settings. The palette control also offers a black, blue, and purple logo-inspired color mode.
-- **Review recent sessions:** the study history is kept in browser storage on the current device.
-- **Ask the study chat:** ask questions with the current study summary as context.
+## 🏗️ Technical Architecture
 
-The AI backend uses Gemini and can fall back to configured OpenRouter models. If no provider key is configured or providers fail, some generation endpoints return local fallback content. That fallback is for trying the app; it is not a substitute for provider-generated analysis. Text-to-speech is unavailable without an ElevenLabs key.
+### ⚡ Study generation
 
-Study history is stored in the browser on the device where it was created. When you generate a study session, the text is sent to the Klaro API and, when configured, the selected AI provider. There is no account-based sync in this version.
+The frontend sends study material to the Express API. The `/study-bundle` endpoint returns the main study session data: summary, key terms, tasks, flashcards, and a mind map. Summary generation uses Gemini when configured and can fall back to configured OpenRouter models. Some outputs have local fallback content when no provider succeeds; fallback content is for trying the app and may be simpler than provider-generated results.
 
-## Run locally
+### 🧪 App structure
 
-### Requirements
+- **Frontend**: React, TypeScript, and Vite.
+- **API**: Express, with study, quiz, chat, audio, and content-extraction routes.
+- **AI providers**: Google Gemini and OpenRouter.
+- **Optional speech provider**: ElevenLabs.
+- **Deployment**: A Dockerfile builds the frontend and serves it from the Express app. A Cloud Build configuration is included as a project-specific example.
 
-- Node.js 20 or later
-- npm
-- Git
+---
 
-### Install
+## 🛠️ Local Setup
+
+### Prerequisites
+
+- **Node.js 20 or later**
+- **npm**
+- **Git**
+
+### 1. Install dependencies
 
 ```bash
 git clone https://github.com/AyoubHamrouni/klaro-ai.git
@@ -102,9 +133,9 @@ npm install
 npm install --prefix server
 ```
 
-### Configure the API
+### 2. Configure the API
 
-Create `server/.env`. At least one AI provider key is needed for provider-generated study content. Gemini is the default provider; OpenRouter is used as a fallback when configured.
+Create `server/.env`. At least one AI provider key is needed for provider-generated study content. Gemini is the default provider; OpenRouter is used as a fallback when configured. The ElevenLabs key is optional and only needed for speech generation.
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
@@ -114,15 +145,15 @@ PORT=3001
 FRONTEND_ORIGIN=http://localhost:5173
 ```
 
-Get provider keys from [Google AI Studio](https://aistudio.google.com/), [OpenRouter](https://openrouter.ai/), and [ElevenLabs](https://elevenlabs.io/). The ElevenLabs key is optional and only needed for speech generation. Keep real keys out of source control.
+Get provider keys from [Google AI Studio](https://aistudio.google.com/), [OpenRouter](https://openrouter.ai/), and [ElevenLabs](https://elevenlabs.io/). Keep real keys out of source control.
 
-Create a project-root `.env` so the Vite app can reach the local API:
+Create a project-root `.env` for the frontend API address:
 
 ```env
 VITE_API_URL=http://localhost:3001
 ```
 
-### Start the app
+### 3. Start the app
 
 ```bash
 npm run dev
@@ -130,17 +161,25 @@ npm run dev
 
 This starts the Vite frontend and Express API together:
 
-- App: <http://localhost:5173>
-- API health check: <http://localhost:3001/health>
+- **App**: <http://localhost:5173>
+- **API health check**: <http://localhost:3001/health>
 
-Keep the terminal open while using the app. If you change environment variables, restart the dev servers.
+Keep the terminal open while using the app. Restart the dev servers after changing environment variables.
 
-## API overview
+---
 
-The Express server exposes these routes:
+## 🚀 Deployment to GCP (Cloud Run)
 
-| Route | Method | Purpose |
-|---|---|---|
+The included Dockerfile builds the Vite frontend and packages it with the Express API for Cloud Run. Configure provider keys and other environment variables in the deployment environment; never commit real keys.
+
+The repository also includes a `cloudbuild.yaml` example. Review its service name, Google Cloud project, region, and storage settings for your deployment before running it.
+
+---
+
+## 📊 API Endpoints
+
+| Endpoint | Method | Description |
+| :--- | :--- | :--- |
 | `/health` | GET | Check that the API is responding. |
 | `/study-bundle` | POST | Generate the main study session bundle. |
 | `/summarize` | POST | Generate a summary and key terms. |
@@ -152,28 +191,29 @@ The Express server exposes these routes:
 | `/extract-source` | POST | Extract text from supported public links. |
 | `/process-document` | POST | Server-side document processing endpoint. |
 
-## Built with
+---
 
-- React, TypeScript, and Vite
-- Tailwind CSS, Radix UI, and shadcn-style components
-- Express for the API
-- Google Gemini and OpenRouter for text generation
-- ElevenLabs for optional text-to-speech
+## 🤝 Contributing
 
-## Deployment
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup details and contributor guidelines.
 
-The repository includes a Dockerfile for building the frontend and serving it from the Express app. The container listens on the `PORT` environment variable (8080 by default in the image). Configure AI provider keys in the deployment environment; do not commit them. The repository also contains a `cloudbuild.yaml` example that may need project-specific Google Cloud service names and storage settings before use.
+1. Fork the repository.
+2. Create a feature branch: `git checkout -b feature/your-feature`.
+3. Commit your changes: `git commit -m "Describe your change"`.
+4. Push your branch and open a pull request.
 
-## Contributing
+---
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution steps. Please open an issue or pull request for bugs, fixes, and feature ideas.
+## 📄 License
 
-## License
+This project is licensed under the [MIT License](LICENSE).
 
-Klaro AI is released under the [MIT License](LICENSE).
+---
 
-## Acknowledgments
+## 🙏 Acknowledgments
 
 - **Master Faster 3.0** for the hackathon and Education track.
 - **Google AI Studio**, **OpenRouter**, and **ElevenLabs** for the services used by the app.
 - The **React**, **TypeScript**, and open-source UI communities for the tools Klaro is built with.
+
+**Built with ❤️ for learning.**
