@@ -22,7 +22,9 @@ export function AudioPlayer({
   const [progress, setProgress] = useState(0);
   const [speed, setSpeed] = useState(1);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [useBrowserTTS, setUseBrowserTTS] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const speechRef = useRef<SpeechSynthesisUtterance | null>(null);
 
   const fetchAudio = useCallback(async () => {
     if (audioUrl) return audioUrl;
@@ -62,29 +64,98 @@ export function AudioPlayer({
       setAudioUrl(url);
       return url;
     } catch {
-      toast({
-        variant: "destructive",
-        title: "Audio Error",
-        description: "Failed to generate audio. Please try again.",
-      });
+      // Fall back to browser TTS
+      setUseBrowserTTS(true);
       return null;
     } finally {
       setIsLoading(false);
     }
   }, [text, audioUrl]);
 
-  const togglePlayback = useCallback(async () => {
-    if (isPlaying && audioRef.current) {
-      audioRef.current.pause();
+  const playBrowserTTS = useCallback(() => {
+    if (!('speechSynthesis' in window)) {
+      toast({
+        variant: "destructive",
+        title: "Not supported",
+        description: "Text-to-speech is not supported in this browser.",
+      });
+      return;
+    }
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = speed;
+
+    utterance.onstart = () => {
+      setIsPlaying(true);
+      onPlayingChange?.(true);
+    };
+
+    utterance.onend = () => {
+      setIsPlaying(false);
+      setProgress(0);
+      onPlayingChange?.(false);
+      onProgressChange?.(0);
+    };
+
+    utterance.onerror = () => {
       setIsPlaying(false);
       onPlayingChange?.(false);
+    };
+
+    // Simulate progress for browser TTS
+    const wordCount = text.split(/\s+/).length;
+    const wordsPerSecond = 2.5 * speed;
+    const duration = wordCount / wordsPerSecond;
+    let currentProgress = 0;
+    const progressInterval = setInterval(() => {
+      currentProgress += (100 / (duration * 10));
+      if (currentProgress >= 100) {
+        clearInterval(progressInterval);
+        currentProgress = 100;
+      }
+      setProgress(currentProgress);
+      onProgressChange?.(currentProgress);
+    }, 100);
+
+    utterance.onend = () => {
+      clearInterval(progressInterval);
+    };
+
+    speechRef.current = utterance;
+    window.speechSynthesis.speak(utterance);
+  }, [text, speed, onPlayingChange, onProgressChange]);
+
+  const togglePlayback = useCallback(async () => {
+    if (isPlaying) {
+      if (useBrowserTTS) {
+        window.speechSynthesis.cancel();
+        setIsPlaying(false);
+        onPlayingChange?.(false);
+        return;
+      }
+      if (audioRef.current) {
+        audioRef.current.pause();
+        setIsPlaying(false);
+        onPlayingChange?.(false);
+        return;
+      }
+    }
+
+    if (useBrowserTTS) {
+      playBrowserTTS();
       return;
     }
 
     let url = audioUrl;
     if (!url) {
       url = await fetchAudio();
-      if (!url) return;
+      if (!url) {
+        // If fetch failed and we're falling back to browser TTS
+        if (useBrowserTTS) {
+          playBrowserTTS();
+        }
+        return;
+      }
     }
 
     if (!audioRef.current) {
@@ -115,6 +186,8 @@ export function AudioPlayer({
     audioUrl,
     fetchAudio,
     speed,
+    useBrowserTTS,
+    playBrowserTTS,
     onProgressChange,
     onPlayingChange,
   ]);
@@ -131,6 +204,9 @@ export function AudioPlayer({
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current = null;
+      }
+      if (speechRef.current) {
+        window.speechSynthesis.cancel();
       }
     };
   }, [audioUrl]);
@@ -164,7 +240,9 @@ export function AudioPlayer({
             <div className="flex-1 space-y-2">
               <div className="flex items-center gap-2">
                 <Volume2 className="w-4 h-4 text-accent" />
-                <span className="text-sm font-medium">Listen to Summary</span>
+                <span className="text-sm font-medium">
+                  {useBrowserTTS ? "Browser TTS" : "Listen to Summary"}
+                </span>
               </div>
               <Slider
                 value={[progress]}

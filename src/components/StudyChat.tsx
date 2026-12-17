@@ -25,10 +25,26 @@ interface Message {
 
 interface StudyChatProps {
   context: string;
+  initialOpen?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-export function StudyChat({ context }: StudyChatProps) {
-  const [isOpen, setIsOpen] = useState(false);
+export function StudyChat({
+  context,
+  initialOpen = false,
+  open,
+  onOpenChange,
+}: StudyChatProps) {
+  const [internalOpen, setInternalOpen] = useState(initialOpen);
+  const isOpen = open ?? internalOpen;
+  const setIsOpen = (next: boolean | ((prev: boolean) => boolean)) => {
+    const resolved = typeof next === "function" ? next(isOpen) : next;
+    if (open === undefined) {
+      setInternalOpen(resolved);
+    }
+    onOpenChange?.(resolved);
+  };
   const [voiceMode, setVoiceMode] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -415,7 +431,7 @@ export function StudyChat({ context }: StudyChatProps) {
             </ScrollArea>
 
             {/* Input */}
-            <div className="p-5 bg-black/20 backdrop-blur-xl border-t border-white/10">
+            <div className="p-4 sm:p-5 bg-secondary/50 dark:bg-black/25 backdrop-blur-xl border-t border-border/80 dark:border-white/10">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -429,7 +445,7 @@ export function StudyChat({ context }: StudyChatProps) {
                   placeholder={
                     context ? "Ask about the lesson..." : "Awaiting context..."
                   }
-                  className="bg-white/5 border-white/10 rounded-2xl h-12 focus:ring-primary/30"
+                  className="bg-background/80 dark:bg-white/5 border-border/80 dark:border-white/10 rounded-2xl h-12 focus:ring-primary/30"
                   disabled={isTyping}
                 />
                 <Button

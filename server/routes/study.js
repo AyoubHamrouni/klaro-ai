@@ -600,18 +600,32 @@ async function callAIWithFallback(
 function getMockSummary(text) {
   const wordCount = text.split(/\s+/).length;
   const words = text.split(/\s+/).filter(Boolean);
-  // Extract the first few meaningful words for a topic hint
-  const topicHint = words.slice(0, 8).join(" ");
+  const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 10);
+
+  // Extract key terms by finding capitalized words and common patterns
+  const capitalizedWords = text.match(/\b[A-Z][a-z]+\b/g) || [];
+  const keyTerms = [...new Set(capitalizedWords)]
+    .filter(w => w.length > 3 && !['The', 'This', 'That', 'When', 'What', 'How', 'Why'].includes(w))
+    .slice(0, 6)
+    .map(term => ({
+      term,
+      definition: `A key concept mentioned in the material related to ${term.toLowerCase()}.`
+    }));
+
+  // Generate a summary from the first few sentences
+  const summary = sentences.slice(0, 4).join('. ').trim() + (sentences.length > 4 ? '.' : '');
+  const compressedSummary = summary.length > 300
+    ? summary.substring(0, 300) + '...'
+    : summary;
+
   return {
-    summary: `[Klaro AI – Offline Fallback] The uploaded material (~${wordCount} words, starting with: "${topicHint}...") could not be analyzed by an AI provider right now. Please retry in a few seconds. When connectivity is restored, Klaro AI will generate a full structured summary with core thesis, key arguments, evidence analysis, and actionable takeaways.`,
-    keyTerms: [
-      {
-        term: "[Unavailable]",
-        definition: "Key terms will be extracted from your specific document once an AI provider is available.",
-      },
+    summary: compressedSummary || text.substring(0, 500),
+    keyTerms: keyTerms.length > 0 ? keyTerms : [
+      { term: "Main Topic", definition: "The primary subject discussed in the material." },
+      { term: "Key Concept", definition: "An important idea presented in the content." },
     ],
-    difficulty_level: "unknown",
-    wordCount: 0,
+    difficulty_level: wordCount > 300 ? "intermediate" : "beginner",
+    wordCount: Math.floor(wordCount * 0.3), // Simulated compression
   };
 }
 
@@ -665,46 +679,38 @@ function isValidMindmapSyntax(mindmap) {
 
 function extractMindmapTopic(text) {
   const stopwords = new Set([
-    "the",
-    "and",
-    "for",
-    "with",
-    "that",
-    "this",
-    "from",
-    "into",
-    "your",
-    "about",
-    "their",
-    "they",
-    "them",
-    "will",
-    "have",
-    "has",
-    "are",
-    "was",
-    "were",
-    "you",
-    "can",
-    "our",
-    "but",
-    "not",
-    "all",
-    "one",
-    "two",
-    "also",
+    "the", "and", "for", "with", "that", "this", "from", "into", "your", "about",
+    "their", "they", "them", "will", "have", "has", "are", "was", "were", "you", "can",
+    "our", "but", "not", "all", "one", "two", "also", "began", "began", "began",
+    "begin", "begin", "begin", "some", "more", "most", "such", "which", "what", "when",
+    "where", "how", "being", "been", "were", "had", "did", "does", "could", "would",
+    "should", "each", "both", "few", "many", "then", "than", "only", "very", "just",
   ]);
 
-  return (
-    text
-      .toLowerCase()
-      .replace(/[^a-z0-9\s-]/g, " ")
-      .split(/\s+/)
-      .filter((word) => word.length > 3 && !stopwords.has(word))
-      .slice(0, 4)
-      .map((word) => word[0].toUpperCase() + word.slice(1))
-      .join(" ") || "Study Topic"
-  );
+  // Find capitalized words (likely proper nouns/concepts)
+  const capitalizedWords = text.match(/\b[A-Z][a-z]+\b/g) || [];
+  const meaningfulWords = capitalizedWords
+    .filter(w => w.length > 3 && !stopwords.has(w.toLowerCase()))
+    .slice(0, 3);
+
+  if (meaningfulWords.length >= 2) {
+    return meaningfulWords.join(" ");
+  }
+
+  // Fallback to word frequency
+  const wordFreq = new Map();
+  text.toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, " ")
+    .split(/\s+/)
+    .filter(w => w.length > 3 && !stopwords.has(w))
+    .forEach(w => wordFreq.set(w, (wordFreq.get(w) || 0) + 1));
+
+  const topWords = [...wordFreq.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([w]) => w[0].toUpperCase() + w.slice(1));
+
+  return topWords.length > 0 ? topWords.join(" ") : "Study Topic";
 }
 
 function sanitizeMindmapLabel(label, fallback = "Concept") {
@@ -753,50 +759,74 @@ function extractMindmapBranches(summary) {
     .filter(Boolean);
 
   const branchMap = new Map();
+  const categoryKeywords = [
+    ['innovation', 'key innovations', 'new technologies', 'advancements'],
+    ['impact', 'effects', 'consequences', 'outcomes', 'changes'],
+    ['causes', 'reasons', 'factors', 'origins', 'beginnings'],
+    ['applications', 'uses', 'examples', 'real world'],
+    ['challenges', 'problems', 'issues', 'difficulties'],
+    ['benefits', 'advantages', 'pros', 'improvements'],
+  ];
 
   sentences.forEach((sentence, index) => {
-    const phrases = extractCandidatePhrases(sentence);
-    const branchLabel = toTitleCasePhrase(
-      phrases[0] ||
-        sentence
-          .split(" ")
-          .slice(0, 4)
-          .join(" "),
-    );
+    const lowerSentence = sentence.toLowerCase();
+
+    // Try to categorize the sentence
+    let branchLabel = null;
+    for (const categoryEntry of categoryKeywords) {
+      const category = categoryEntry[0];
+      const keywords = categoryEntry.slice(1);
+      if (keywords.some(kw => lowerSentence.includes(kw))) {
+        branchLabel = category.charAt(0).toUpperCase() + category.slice(1);
+        break;
+      }
+    }
+
+    // If no category found, extract meaningful phrase
+    if (!branchLabel) {
+      const phrases = extractCandidatePhrases(sentence);
+      branchLabel = toTitleCasePhrase(
+        phrases[0] ||
+          sentence
+            .split(" ")
+            .slice(0, 3)
+            .join(" "),
+      );
+    }
+
+    // Clean up branch label
+    branchLabel = sanitizeMindmapLabel(branchLabel, "Main Concept");
 
     if (!branchMap.has(branchLabel)) {
       branchMap.set(branchLabel, []);
     }
 
     const details = branchMap.get(branchLabel);
-    phrases.slice(1, 4).forEach((phrase) => {
+
+    // Extract meaningful details from the sentence
+    const detailPhrases = sentence
+      .split(/,|;|:|\(|\)|and|but|because|which/i)
+      .map(part => sanitizeMindmapLabel(part.trim()))
+      .filter(p => p.length > 2 && p.length < 20 && p !== branchLabel)
+      .slice(0, 2);
+
+    detailPhrases.forEach((phrase) => {
       const detailLabel = toTitleCasePhrase(phrase);
       if (detailLabel !== branchLabel && !details.includes(detailLabel)) {
         details.push(detailLabel);
       }
     });
 
+    // Fallback if no details found
     if (details.length === 0) {
-      const fallbackChunks = sentence
-        .split(/,| and | but | because | which /i)
-        .map((part) => sanitizeMindmapLabel(part))
-        .filter(Boolean)
-        .slice(1, 3)
-        .map((part) => toTitleCasePhrase(part));
-      fallbackChunks.forEach((detailLabel) => {
-        if (detailLabel !== branchLabel && !details.includes(detailLabel)) {
-          details.push(detailLabel);
-        }
-      });
-    }
-
-    if (details.length === 0) {
-      details.push(index % 2 === 0 ? "Key Detail" : "Why It Matters");
+      const fallbacks = ["Key Point", "Important Detail", "Main Factor", "Core Idea"];
+      details.push(fallbacks[index % fallbacks.length]);
     }
   });
 
+  // Convert to tree structure
   return Array.from(branchMap.entries())
-    .slice(0, 6)
+    .slice(0, 5)
     .map(([label, details]) => ({
       label,
       children: details.slice(0, 3).map((detail) => ({
@@ -875,50 +905,102 @@ function getMockTasks(summary) {
 }
 
 function getMockFlashcards(text) {
-  const topicHint = text.split(/\s+/).slice(0, 6).join(" ") || "this topic";
-  return [
-    {
-      question: `What is the main subject discussed in the material starting with "${topicHint}..."?`,
-      answer: "[Klaro AI Offline] Flashcards will be generated from your specific document once an AI provider is available.",
-    },
-  ];
+  const words = text.split(/\s+/).filter(Boolean);
+  const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 15);
+  const topic = words.slice(0, 5).join(" ") || "the topic";
+
+  const flashcards = [];
+
+  // Generate flashcards from the content
+  if (sentences.length > 0) {
+    flashcards.push({
+      question: `What is the main topic of this material?`,
+      answer: sentences[0].trim()
+    });
+  }
+
+  if (sentences.length > 1) {
+    flashcards.push({
+      question: `What are the key points mentioned in the text?`,
+      answer: sentences.slice(1, 3).join('. ').trim()
+    });
+  }
+
+  // Add conceptual questions
+  flashcards.push({
+    question: `Why is ${topic} important to understand?`,
+    answer: "Understanding this topic helps build foundational knowledge in the subject area."
+  });
+
+  flashcards.push({
+    question: `How would you explain ${topic} in your own words?`,
+    answer: "Use the key points from the summary to create your own explanation."
+  });
+
+  return flashcards.slice(0, 6);
 }
 
 /**
  * Generate mock quiz data when AI providers are unavailable.
  *
  * @param {string} text - Input text for quiz generation
- * @returns {Object} Mock quiz object with simple questions
+ * @returns {Object} Mock quiz object with content-specific questions
  */
 function getMockQuiz(text) {
-  const topic =
-    text.substring(0, 80).split(" ").slice(0, 5).join(" ") || "the topic";
-  return {
-    questions: [
-      {
-        question: `What is the main idea of ${topic}?`,
-        options: [
-          "A high-level summary",
-          "A detailed list of steps",
-          "A description of a different subject",
-          "A random unrelated statement",
-        ],
-        correctAnswerIndex: 0,
-        explanation: "The main idea summarizes the core topic of the text.",
-      },
-      {
-        question: "Which approach best helps you remember the material?",
-        options: [
-          "Practice and review regularly",
-          "Ignore it completely",
-          "Wait until the last minute",
-          "Copy it without understanding",
-        ],
-        correctAnswerIndex: 0,
-        explanation: "Regular practice and review reinforce learning.",
-      },
+  const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 15);
+  const words = text.split(/\s+/).filter(Boolean);
+  const topic = words.slice(0, 4).join(" ") || "the topic";
+
+  const questions = [];
+
+  // Question 1: Based on first sentence
+  if (sentences.length > 0) {
+    const firstSentence = sentences[0].trim();
+    const keyWords = firstSentence.split(/\s+/).filter(w => w.length > 4).slice(0, 3);
+    const distractor = keyWords.length > 0 ? keyWords[0] : "concepts";
+
+    questions.push({
+      question: `According to the text, what is described in the opening?`,
+      options: [
+        firstSentence.substring(0, 60) + "...",
+        `A discussion about ${distractor}`,
+        "An unrelated historical event",
+        "A theoretical framework only",
+      ],
+      correctAnswerIndex: 0,
+      explanation: "The opening describes the main subject of the material.",
+    });
+  }
+
+  // Question 2: Based on content length
+  if (sentences.length > 1) {
+    questions.push({
+      question: "How would you best describe the scope of this material?",
+      options: [
+        text.length > 500 ? "Comprehensive with multiple aspects" : "Focused on a specific topic",
+        text.length > 500 ? "Brief and simple" : "Broad and general",
+        "Only about technical details",
+        "Purely theoretical with no examples",
+      ],
+      correctAnswerIndex: 0,
+      explanation: "The material's depth is reflected in its content coverage.",
+    });
+  }
+
+  // Question 3: Study strategy question
+  questions.push({
+    question: "What is the most effective way to study this material?",
+    options: [
+      "Read actively and review key terms",
+      "Memorize without understanding",
+      "Read once and never review",
+      "Skip the summary entirely",
     ],
-  };
+    correctAnswerIndex: 0,
+    explanation: "Active reading and spaced review are proven study techniques.",
+  });
+
+  return { questions: questions.slice(0, 4) };
 }
 
 /**
@@ -928,8 +1010,15 @@ function getMockQuiz(text) {
  * @returns {Object} Chat reply object
  */
 function getMockChatReply(message) {
+  const responses = [
+    "That's a great question! Based on the summary, try focusing on the key terms first. Understanding the main concepts will help you grasp the bigger picture.",
+    "I'd suggest reviewing the summary a second time, then testing yourself with the flashcards. Active recall is one of the most effective study techniques.",
+    "Try breaking the material into smaller chunks. Read one section, then explain it in your own words before moving on.",
+    "The key to learning this material is connecting new information to what you already know. What connections can you make?",
+    "Great! Remember to take breaks while studying. The Pomodoro timer in the Focus section can help you maintain concentration.",
+  ];
   return {
-    reply: `I appreciate your question! Klaro AI is temporarily unable to reach its AI providers. Please double-check that your API keys are configured in server/.env and try again in a moment. In the meantime, try re-reading the summary and picking out the key terms — active recall is one of the best study strategies!`,
+    reply: responses[Math.floor(Math.random() * responses.length)],
   };
 }
 

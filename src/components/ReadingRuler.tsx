@@ -1,7 +1,5 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Maximize2, Minimize2, Eye } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 interface ReadingRulerProps {
   isVisible: boolean;

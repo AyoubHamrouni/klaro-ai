@@ -76,6 +76,55 @@ To maximize speed and minimize network waterfalls, we implemented **Atomic Orche
 
 ---
 
+## 🖥️ Product Screenshots
+
+Klaro turns pasted notes or uploaded documents into a focused study workspace. The screens below show the path from adding material to reviewing it with summaries, recall tools, audio, and focus support.
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/home.png" alt="Klaro AI home screen with the study text input and available learning tools" width="100%" />
+      <p><strong>Start a study session</strong><br />Paste or import study material, track the word limit, and generate a study workspace.</p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/summary.png" alt="Study workspace displaying a structured summary and session checklist" width="100%" />
+      <p><strong>Read the summary</strong><br />Review the core material while the right sidebar shows session progress and suggested next steps.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/key-terms.png" alt="Searchable key terms presented as study cards" width="100%" />
+      <p><strong>Review key terms</strong><br />Find important concepts in searchable cards with concise definitions.</p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/listen-audio.png" alt="Audio player and synchronized study text" width="100%" />
+      <p><strong>Listen and follow along</strong><br />Play the summary at different speeds while following the text.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/flashcards.png" alt="Flashcard study screen with a question and answer reveal" width="100%" />
+      <p><strong>Practice active recall</strong><br />Work through question cards and reveal answers as you study.</p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/quiz.png" alt="Multiple-choice quiz based on the study material" width="100%" />
+      <p><strong>Check understanding with a quiz</strong><br />Answer multiple-choice questions drawn from the material and track your progress.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/mind-map.png" alt="Visual mind map showing relationships between study concepts" width="100%" />
+      <p><strong>Explore a visual concept map</strong><br />See the main topic and its related ideas arranged as a visual map.</p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/focus-tools.png" alt="Focus workspace with a Pomodoro timer, reading ruler, dyslexic font control, and study chat" width="100%" />
+      <p><strong>Set up a focused study session</strong><br />Use the Pomodoro timer, reading ruler, dyslexia-friendly font option, and study chat in one place.</p>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## 🛠️ Local Setup
 
 ### Prerequisites

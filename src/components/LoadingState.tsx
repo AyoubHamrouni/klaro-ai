@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Brain } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
 
 const messages = [
   "Reading your text carefully...",
@@ -29,13 +28,13 @@ export function LoadingState() {
       layout
       className="w-full max-w-xl mx-auto"
     >
-      <div className="glass-card rounded-[2.5rem] p-10 md:p-14 flex flex-col items-center gap-8 relative overflow-hidden backdrop-blur-2xl">
+      <div className="glass-card rounded-3xl p-8 md:p-12 flex flex-col items-center gap-7 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent pointer-events-none" />
 
         <motion.div
           animate={{
             rotate: 360,
-            scale: [1, 1.1, 1],
+            scale: [1, 1.08, 1],
           }}
           transition={{
             rotate: { duration: 10, repeat: Infinity, ease: "linear" },
@@ -44,11 +43,11 @@ export function LoadingState() {
           className="relative"
         >
           <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full" />
-          <Brain className="w-16 h-16 text-primary relative z-10" />
+          <Brain className="w-14 h-14 text-primary relative z-10" />
         </motion.div>
 
-        <div className="text-center space-y-6 relative z-10">
-          <h3 className="text-2xl md:text-3xl font-black tracking-tight text-foreground bg-clip-text text-transparent bg-gradient-to-b from-foreground to-foreground/70">
+        <div className="text-center space-y-4 relative z-10 w-full">
+          <h3 className="text-2xl md:text-3xl font-black tracking-tight text-foreground">
             AI is Thinking...
           </h3>
 
@@ -56,11 +55,11 @@ export function LoadingState() {
             <AnimatePresence mode="wait">
               <motion.p
                 key={index}
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -15 }}
-                transition={{ duration: 0.4, ease: "easeOut" }}
-                className="text-muted-foreground font-bold font-dyslexic text-lg absolute tracking-tight"
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.35, ease: "easeOut" }}
+                className="text-muted-foreground font-semibold text-base md:text-lg absolute tracking-tight"
               >
                 {messages[index]}
               </motion.p>
@@ -68,17 +67,17 @@ export function LoadingState() {
           </div>
         </div>
 
-        <div className="flex gap-2.5 mt-4 relative z-10">
+        <div className="flex gap-2.5 mt-2 relative z-10">
           {[0, 1, 2].map((i) => (
             <motion.div
               key={i}
-              className="w-3 h-3 rounded-full bg-primary/40"
+              className="w-2.5 h-2.5 rounded-full bg-primary/40"
               animate={{
-                scale: [1, 1.5, 1],
+                scale: [1, 1.45, 1],
                 backgroundColor: [
-                  "rgba(var(--primary), 0.2)",
-                  "rgba(var(--primary), 1)",
-                  "rgba(var(--primary), 0.2)",
+                  "hsl(var(--primary) / 0.25)",
+                  "hsl(var(--primary))",
+                  "hsl(var(--primary) / 0.25)",
                 ],
               }}
               transition={{ duration: 1.5, repeat: Infinity, delay: i * 0.2 }}
