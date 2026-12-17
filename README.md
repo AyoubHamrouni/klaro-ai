@@ -2,6 +2,27 @@
 
 Klaro AI turns study material into a workspace for reading, listening, practice, and focused review. Start with pasted notes or an imported document, then move between a summary, key terms, audio, flashcards, quizzes, a mind map, and focus tools.
 
+## Built for Master Faster 3.0
+
+Klaro AI was created for the **Master Faster 3.0 Hackathon**, in the **Education** track. The project explores how one study tool can make learning material easier to approach, review, and remember.
+
+### The problem
+
+Dense notes and long readings can be difficult to work through, especially for learners who benefit from clearer text, fewer distractions, or help breaking a task into manageable steps. A basic summary can shorten the reading, but it does not always help a learner decide what to review or how to check their understanding.
+
+### The approach
+
+Klaro turns study material into a set of connected study activities: a summary and key terms for orientation, audio and visual views for different ways to engage with the material, and flashcards, quizzes, and a session checklist for practice. Focus tools such as a Pomodoro timer, reading ruler, and dyslexia-friendly font option support different study preferences.
+
+| Hackathon goal | How Klaro addresses it |
+|---|---|
+| Education access | Offers several ways to review the same study material. |
+| Learner needs | Includes reading, focus, and active-recall tools in one workspace. |
+| Creative learning experience | Connects a summary to audio, flashcards, quizzes, and a mind map. |
+| Practical use | Lets learners start from their own notes or documents. |
+
+Klaro is a learning aid, not a measure of academic performance. The time and learning benefits depend on the material and the person using it.
+
 ## Screenshots
 
 The screenshots show the main study flow and its available tools.
@@ -150,3 +171,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution steps. Please open an is
 ## License
 
 Klaro AI is released under the [MIT License](LICENSE).
+
+## Acknowledgments
+
+- **Master Faster 3.0** for the hackathon and Education track.
+- **Google AI Studio**, **OpenRouter**, and **ElevenLabs** for the services used by the app.
+- The **React**, **TypeScript**, and open-source UI communities for the tools Klaro is built with.
